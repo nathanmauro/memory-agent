@@ -144,4 +144,4 @@ MIT — see `LICENSE` if present, otherwise treat as MIT.
 
 ## Status
 
-Personal project. Used daily as the persistent-memory layer for Claude Code on the author's machine. No CI, no release process, no support guarantees.
+Historical personal project. I no longer use Memory Agent in my current setup. It remains here as a record of the memory, validation, and fallback approaches I explored. No CI, no release process, no support guarantees.
