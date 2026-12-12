@@ -7,7 +7,7 @@ import shutil
 import sqlite3
 import time
 from collections.abc import Iterator
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 DEFAULT_MEMORY_HOME = os.path.join(os.path.expanduser("~"), ".claude", "memory")
 DB_DIR = os.path.abspath(
@@ -268,7 +268,7 @@ def touch_memories(conn: sqlite3.Connection, ids: list[str]) -> None:
     if not clean_ids:
         return
 
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     try:
         conn.executemany(
             """
@@ -515,7 +515,7 @@ def archive_session_buffer(
         except Exception:
             return None
 
-    archived_at = datetime.now(timezone.utc).isoformat()
+    archived_at = datetime.now(UTC).isoformat()
     index_text = build_archive_index_text(archive_path)
     conn = get_db()
     try:
@@ -633,7 +633,7 @@ def search_session_archive(
 
 
 def apply_lifecycle_transitions(conn: sqlite3.Connection, scope: str) -> int:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     stale_cutoff = (now - timedelta(days=STALE_AFTER_DAYS)).isoformat()
     archive_cutoff = (now - timedelta(days=ARCHIVE_AFTER_DAYS)).isoformat()
     changed = 0
@@ -681,7 +681,7 @@ def apply_lifecycle_transitions(conn: sqlite3.Connection, scope: str) -> int:
 
 def write_backup_snapshot(scope: str) -> str:
     os.makedirs(BACKUPS_DIR, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     path = os.path.join(BACKUPS_DIR, f"{_safe_path_component(scope)}-{stamp}.json")
     conn = get_db()
     try:
@@ -691,7 +691,7 @@ def write_backup_snapshot(scope: str) -> str:
         ).fetchall()
         payload = {
             "scope": scope,
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": datetime.now(UTC).isoformat(),
             "memories": [dict(row) for row in rows],
         }
     finally:
@@ -706,11 +706,11 @@ def write_backup_snapshot(scope: str) -> str:
 
 def write_proposal(scope: str, proposal: dict) -> str:
     os.makedirs(PROPOSALS_DIR, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     path = os.path.join(PROPOSALS_DIR, f"{_safe_path_component(scope)}-{stamp}.json")
     payload = {
         "scope": scope,
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "created_at": datetime.now(UTC).isoformat(),
         **proposal,
     }
     try:
@@ -744,10 +744,10 @@ def curator_due() -> bool:
     try:
         last_dt = datetime.fromisoformat(last.replace("Z", "+00:00"))
         if last_dt.tzinfo is None:
-            last_dt = last_dt.replace(tzinfo=timezone.utc)
+            last_dt = last_dt.replace(tzinfo=UTC)
     except Exception:
         return True
-    return (datetime.now(timezone.utc) - last_dt) >= timedelta(days=CURATOR_INTERVAL_DAYS)
+    return (datetime.now(UTC) - last_dt) >= timedelta(days=CURATOR_INTERVAL_DAYS)
 
 
 def list_memory_scopes(conn: sqlite3.Connection) -> list[str]:

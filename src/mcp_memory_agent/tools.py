@@ -2,7 +2,7 @@
 
 import sqlite3
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from mcp.server.fastmcp import FastMCP
 
@@ -32,7 +32,7 @@ def _insert_memory(
     tags: str = "",
 ) -> str:
     """Insert or merge a memory using LLM-derived metadata. Caller commits."""
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
 
     if category.strip():
         cat = _normalize_category(category)
@@ -350,7 +350,7 @@ def _set_memory_pin(id: str, scope: str, pinned: int) -> str:
         conn.close()
         return f"No memory found matching '{id}'"
 
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     if pinned:
         conn.execute(
             """
@@ -621,7 +621,7 @@ def memory_session_get(session_id: str, scope: str = "") -> str:
 def _apply_consolidation_actions(
     conn: sqlite3.Connection, result: ConsolidationResult, allowed_ids: set[str]
 ) -> int:
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     applied = 0
 
     for action in result.actions:

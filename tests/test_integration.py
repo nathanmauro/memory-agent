@@ -9,10 +9,10 @@ import os
 import sys
 import time
 
+from mcp_memory_agent import db, llm, tools
+
 # Patch DB to use a test database
 TEST_DB = os.path.join(os.path.expanduser("~"), ".claude", "memory", "memory_test.db")
-
-from mcp_memory_agent import db, llm, tools
 
 db.DB_PATH = TEST_DB
 db.init_db()
@@ -96,7 +96,7 @@ def test_store_basic():
 
 def test_store_categorization():
     """Verify the LLM assigns a valid category."""
-    result = tools.memory_store(
+    tools.memory_store(
         "User always prefers dark mode in all editors", scope=SCOPE
     )
     conn = db.get_db()
@@ -160,7 +160,7 @@ def test_store_merge():
     if "Merged" in result:
         ok(f"store_merge (merged, {count} memories)")
     elif count == 1:
-        ok(f"store_merge (deduped to 1 memory)")
+        ok("store_merge (deduped to 1 memory)")
     else:
         # Merge isn't guaranteed — LLM might see them as different enough
         fail(
@@ -207,9 +207,7 @@ def test_query_ranking():
     tools.memory_store("Favorite color is green", scope=SCOPE)
     tools.memory_store("Database runs on PostgreSQL 15 on port 5432", scope=SCOPE)
     result = tools.memory_query("database setup", scope=SCOPE, limit=2)
-    lines = result.split("\n")
-    # First result should mention database/PostgreSQL, not color
-    first_result = next((l for l in lines if "(" in l and "/" in l), "")
+    # The ranked results should mention database/PostgreSQL, not color
     if "database" in result.lower() or "postgresql" in result.lower():
         ok("query_ranking")
     else:
@@ -310,7 +308,7 @@ def test_scoping():
 
 
 if __name__ == "__main__":
-    print(f"\nMemory Agent Integration Tests")
+    print("\nMemory Agent Integration Tests")
     print(f"Model: {llm.BEDROCK_MODEL} @ Bedrock ({llm.AWS_REGION})")
     print(f"Test DB: {TEST_DB}")
     print(f"{'=' * 50}\n")

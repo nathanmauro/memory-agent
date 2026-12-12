@@ -18,7 +18,7 @@ import json
 import logging
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from . import db, hot, llm, tools
 from .models import MemoryRecord
@@ -151,7 +151,7 @@ def _append_event(payload: dict, kind: str) -> None:
         return
 
     event = {
-        "ts": datetime.now(timezone.utc).isoformat(),
+        "ts": datetime.now(UTC).isoformat(),
         "kind": kind,
         "scope": scope,
         "data": _truncate(data),
@@ -486,7 +486,7 @@ def _run_curator(scope: str) -> None:
         except Exception:
             continue
 
-    db.write_curator_last_run(datetime.now(timezone.utc).isoformat())
+    db.write_curator_last_run(datetime.now(UTC).isoformat())
 
 
 def _curator(payload: dict) -> None:

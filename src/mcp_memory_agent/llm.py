@@ -151,7 +151,7 @@ def _codex_call(system: str, user: str) -> str:
             timeout=CODEX_TIMEOUT,
             check=True,
         )
-        with open(out_path, "r", errors="replace") as fh:
+        with open(out_path, errors="replace") as fh:
             return fh.read().strip()
     finally:
         try:

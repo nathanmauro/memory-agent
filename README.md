@@ -54,9 +54,9 @@ Tested on an M4 Max / 128 GB Mac:
 git clone https://github.com/nathanmauro/memory-agent
 cd memory-agent
 
-# Python 3.10+ required (FastMCP)
+# Python 3.11+ required; the server targets the MCP Python SDK 1.x (FastMCP)
 uv venv --python 3.13 .venv
-uv pip install --python .venv/bin/python "mcp[cli]" pydantic
+uv pip install --python .venv/bin/python "mcp[cli]>=1.0,<2" pydantic
 # add boto3 only if using the Bedrock backend
 ```
 

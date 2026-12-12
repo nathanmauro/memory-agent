@@ -5,12 +5,12 @@ build-backend = "hatchling.build"
 [project]
 name = "mcp-memory-agent"
 version = "0.2.0.dev0"
-description = "Persistent structured memory MCP server for Claude Code with pluggable substrate routers (SQLite, Logseq, Notion)."
+description = "Persistent structured memory MCP server for Claude Code and Codex, backed by SQLite and a local or cloud LLM."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 authors = [{ name = "Nathan Mauro" }]
-keywords = ["mcp", "claude", "memory", "agent", "notion", "logseq", "para"]
+keywords = ["mcp", "claude", "codex", "memory", "agent", "sqlite"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
@@ -21,12 +21,11 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
-    "mcp>=1.0",
+    "mcp>=1.0,<2",
     "pydantic>=2.0",
 ]
 
 [project.optional-dependencies]
-notion = ["notion-client>=2.2"]
 bedrock = ["boto3>=1.34"]
 dev = [
     "pytest>=8.0",
@@ -39,8 +38,8 @@ mcp-memory-agent-hook = "mcp_memory_agent.hook_handler:main"
 mcp-memory-agent-install = "mcp_memory_agent.install:main"
 
 [project.urls]
-Homepage = "https://github.com/nathanmauro/mcp-memory-agent"
-Issues = "https://github.com/nathanmauro/mcp-memory-agent/issues"
+Homepage = "https://github.com/nathanmauro/memory-agent"
+Issues = "https://github.com/nathanmauro/memory-agent/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/mcp_memory_agent"]
